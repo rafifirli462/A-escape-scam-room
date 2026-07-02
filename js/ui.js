@@ -539,6 +539,29 @@
       document.documentElement.lang = currentLang;
     }
 
+    function caseIconSVG(c) {
+      const map = {
+        '📱': '<svg viewBox="0 0 24 24"><rect x="7" y="3" width="10" height="18" rx="2"/><path d="M12 7v5M9.5 9.5 12 12l2.5-2.5"/></svg>',
+        '🎮': '<svg viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="9" rx="4.5"/><path d="M7.5 11v3M6 12.5h3"/><circle cx="15.5" cy="12" r="1"/><circle cx="17.5" cy="14" r="1"/></svg>',
+        '💬': '<svg viewBox="0 0 24 24"><path d="M4 5h16v10H9l-4 4v-4H4z"/></svg>',
+        '💰': '<svg viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="11" rx="2"/><circle cx="12" cy="12.5" r="2.5"/><path d="M6 7v11M18 7v11"/></svg>',
+        '💻': '<svg viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="10" rx="1.5"/><path d="M3 19h18l-1.5-3H4.5z"/></svg>'
+      };
+      return map[c.icon] || '<svg viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg>';
+    }
+    function achieveIconSVG(a, unlocked) {
+      if (!unlocked) return '<svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/><circle cx="12" cy="15.5" r="1"/></svg>';
+      const map = {
+        apk_blocker: '<svg viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z"/></svg>',
+        url_detective: '<svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/></svg>',
+        social_slayer: '<svg viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg>',
+        bot_hunter: '<svg viewBox="0 0 24 24"><rect x="5" y="8" width="14" height="11" rx="3"/><path d="M12 4v4"/><circle cx="9.5" cy="13.5" r="1"/><circle cx="14.5" cy="13.5" r="1"/></svg>',
+        two_fa_guardian: '<svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>',
+        digital_defender: '<svg viewBox="0 0 24 24"><circle cx="12" cy="14" r="5"/><path d="M9 3l3 6 3-6"/></svg>'
+      };
+      return map[a.id] || '<svg viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z"/></svg>';
+    }
+
     function renderCaseGrid() {
       const grid = $('case-grid');
       grid.innerHTML = '';
@@ -564,7 +587,7 @@
         const previewHTML = redFlags.length ? `<div class="case-card-preview">${redFlags.map(flag => `<span class="case-preview-chip">${T(flag)}</span>`).join('')}</div>` : '';
         const scoreChip = isCompleted ? `<span class="mission-chip done">${T(UI.bestScore)}: ${caseScore >= 0 ? '+' : ''}${caseScore}</span>` : '';
         card.innerHTML = `
-          <div class="case-card-icon" aria-hidden="true"></div>
+          <div class="case-card-icon" aria-hidden="true">${caseIconSVG(c)}</div>
           <div class="case-card-info">
             <div class="case-card-title">${currentLang === 'id' ? 'Kasus' : 'Case'} ${i + 1}: ${T(c.title)}</div>
             <div class="case-card-meta">
@@ -602,7 +625,7 @@
         const item = document.createElement('div');
         item.className = 'achieve-item ' + (unlocked ? 'unlocked' : 'locked');
         item.innerHTML = `
-          <div class="achieve-icon" aria-hidden="true"></div>
+          <div class="achieve-icon" aria-hidden="true">${achieveIconSVG(a, unlocked)}</div>
           <div class="achieve-info">
             <div class="achieve-name">${unlocked ? T(a.title) : '???'}</div>
             <div class="achieve-desc">${unlocked ? T(a.desc) : T(UI.lockedHint)}</div>
@@ -612,13 +635,6 @@
       });
     }
 
-<<<<<<< HEAD
-    
-/* =============================================================
-   Expose UI Functions to Global Scope (Fixed Layout Stacking)
-   ============================================================= */
-=======
->>>>>>> 40c97689312723f05c31dee8a941c0a06cce5eae
 window.CyberEscapeUI = {
   updateClock,
   typeText,
@@ -642,45 +658,6 @@ window.CyberEscapeUI = {
   showAchievements,
   renderAchievements,
   setAchievementFilter,
-<<<<<<< HEAD
-  closeConfirmModal,
-  showSettings,
-  showAbout,
-  toggleLang,
-  setLang,
-  toggleSound,
-  toggleReducedMotion,
-  resetProgress,
-  resetProgressFromMenu
-};
-
-// 🌟 CRITICAL: Core layout visibility overrides to prevent screen stacking
-window.showLayer = showLayer;
-window.hideLayer = hideLayer;
-window.hideAllOverlays = hideAllOverlays;
-window.activateScreen = activateScreen;
-window.updateAllUIText = updateAllUIText;
-window.renderMenuStats = renderMenuStats;
-window.updateDashStats = updateDashStats;
-
-// Interactive button onclick overrides
-window.goToMainMenu = goToMainMenu;
-window.showMainMenu = showMainMenu;
-window.backToMenu = backToMenu;
-window.showCaseSelect = showCaseSelect;
-window.startFirstAvailableCase = startFirstAvailableCase;
-window.showAchievements = showAchievements;
-window.setAchievementFilter = setAchievementFilter;
-window.showSettings = showSettings;
-window.showAbout = showAbout;
-window.closeConfirmModal = closeConfirmModal;
-window.toggleLang = toggleLang;
-window.setLang = setLang;
-window.toggleSound = toggleSound;
-window.toggleReducedMotion = toggleReducedMotion;
-window.resetProgress = resetProgress;
-window.resetProgressFromMenu = resetProgressFromMenu;
-=======
   showSettings,
   setLang,
   toggleLang,
@@ -694,4 +671,3 @@ window.resetProgressFromMenu = resetProgressFromMenu;
   showAbout,
   renderAbout,
 };
->>>>>>> 40c97689312723f05c31dee8a941c0a06cce5eae

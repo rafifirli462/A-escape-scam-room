@@ -11,8 +11,9 @@
 :root {
   color-scheme: light;
 
-  --font-system: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", system-ui, sans-serif;
-  --font-mono: "SF Mono", "Cascadia Mono", Consolas, monospace;
+  --font-system: "Inter", -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", system-ui, sans-serif;
+  --font-display: "Space Grotesk", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+  --font-mono: "Space Mono", "SF Mono", "Cascadia Mono", Consolas, monospace;
 
   --mac-bg-0: #07133a;
   --mac-bg-1: #123ec9;

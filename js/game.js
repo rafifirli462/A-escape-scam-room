@@ -17,8 +17,8 @@
       showLayer('desktop');
       $('case-badge-text').textContent = `${currentLang === 'id' ? 'Kasus' : 'Case'} ${caseIndex + 1}`;
       $('case-badge').classList.add('active');
-      $('tb-wa').classList.toggle('has-badge', c.appType === 'whatsapp');
-      $('tb-ig').classList.toggle('has-badge', c.appType === 'instagram');
+      const missionDockBtn = document.getElementById('tb-mission');
+      if (missionDockBtn) missionDockBtn.classList.add('has-badge');
 
       // Monitor on flash
       const flash = document.createElement('div');
@@ -331,56 +331,17 @@
     }
 
     // ===== 20. CASE CLOSED =====
-<<<<<<< HEAD
- function showCaseClosed(text) {
-=======
     function showCaseClosed(text) {
->>>>>>> 40c97689312723f05c31dee8a941c0a06cce5eae
       state.phase = 'caseClosed';
       finalizeChoiceResult();
       playSuccessSound();
       hideLayer('app-layer');
-<<<<<<< HEAD
-      
       const choice = state.currentChoice;
       const edu = choice?.education;
-      
-      // Update elemen teks
-=======
-      const choice = state.currentChoice;
-      const edu = choice?.education;
->>>>>>> 40c97689312723f05c31dee8a941c0a06cce5eae
       $('cc-title').textContent = T(UI.ccTitle);
       $('case-closed-text').textContent = T(text);
       $('btn-next-case').textContent = T(UI.ccBtn);
       $('btn-retry-case').textContent = T(UI.eduRetry);
-<<<<<<< HEAD
-
-      // Membangun ringkasan edukasi (macOS style)
-      if (edu) {
-        const scoreChange = choice.score;
-        const scoreSign = scoreChange >= 0 ? '+' : '';
-        
-        const flags = (edu.redFlags || []).slice(0, 3).map(flag => 
-          `<li class="cc-summary-item">🚩 ${T(flag)}</li>`).join('');
-        
-        const tips = (edu.tips || []).slice(0, 2).map(tip => 
-          `<li class="cc-summary-item">🛡️ ${T(tip)}</li>`).join('');
-
-        $('case-closed-summary').innerHTML = `
-          <div class="cc-meta">
-            <div class="edu-status-badge risk-${choice.risk}">
-              ${T(UI.eduStatus)} ${T(RISK_META[choice.risk].label)} 
-              <strong class="score-change ${scoreChange >= 0 ? 'positive' : 'negative'}">${scoreSign}${choice.score}</strong>
-            </div>
-          </div>
-          <h3 class="cc-edu-title">${T(edu.title)}</h3>
-          <ul class="cc-summary-list">${flags}${tips}</ul>`;
-      } else {
-        $('case-closed-summary').innerHTML = '';
-      }
-      
-=======
       if (edu) {
         const flags = (edu.redFlags || []).slice(0, 3).map(flag => `<li>🚩 ${T(flag)}</li>`).join('');
         const tips = (edu.tips || []).slice(0, 2).map(tip => `<li>🛡️ ${T(tip)}</li>`).join('');
@@ -395,7 +356,6 @@
       } else {
         $('case-closed-summary').innerHTML = '';
       }
->>>>>>> 40c97689312723f05c31dee8a941c0a06cce5eae
       showLayer('case-closed');
     }
 
@@ -829,7 +789,7 @@
       const playable = getPlayableCases();
       const completedCount = playable.filter(c => SaveManager.isCaseCompleted(c.id)).length;
 
-      let html = `<div class="trophy" aria-hidden="true"></div>
+      let html = `<div class="trophy" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4h12v4a6 6 0 0 1-12 0z"/><path d="M6 5H4a2 2 0 0 0 0 4h2"/><path d="M18 5h2a2 2 0 0 1 0 4h-2"/><path d="M12 14v3"/><path d="M9 20h6"/><path d="M10 17h4"/></svg></div>
         <h1>${T(UI.endTitle)}</h1>
         <h2>${T(UI.endSubtitle)}</h2>
         <div class="ending-score-card">
@@ -849,9 +809,22 @@
           <h3>${T(UI.endAchieveTitle)}</h3>
           <div class="ending-achieve-grid">`;
 
+      const endAchieveSVG = (ac, ok) => {
+        const S = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">';
+        if (!ok) return S + '<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
+        switch (ac.id) {
+          case 'apk_blocker': return S + '<path d="M12 3l7 3v5c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/></svg>';
+          case 'url_detective': return S + '<circle cx="11" cy="11" r="6"/><path d="M20 20l-4-4"/></svg>';
+          case 'social_slayer': return S + '<path d="M12 3l7 3v5c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/><path d="M9 12l2 2 4-4"/></svg>';
+          case 'bot_hunter': return S + '<rect x="5" y="8" width="14" height="10" rx="2"/><path d="M12 8V5"/><circle cx="9.5" cy="13" r="1"/><circle cx="14.5" cy="13" r="1"/></svg>';
+          case 'two_fa_guardian': return S + '<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/><circle cx="12" cy="15.5" r="1"/></svg>';
+          case 'digital_defender': return S + '<circle cx="12" cy="9" r="4"/><path d="M9 12.5l-1 8 4-2 4 2-1-8"/></svg>';
+          default: return S + '<path d="M12 3l7 3v5c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/></svg>';
+        }
+      };
       ACHIEVEMENTS.forEach(a => {
         const isUnlocked = unlocked.includes(a.id);
-        html += `<div class="ending-achieve-item ${isUnlocked ? '' : 'locked'}">${isUnlocked ? T(a.title) : '???'}</div>`;
+        html += `<div class="ending-achieve-item ${isUnlocked ? '' : 'locked'}"><span class="end-badge-ic">${endAchieveSVG(a, isUnlocked)}</span><span>${isUnlocked ? T(a.title) : '???'}</span></div>`;
       });
 
       html += `</div></div>
@@ -882,17 +855,6 @@
       toastTimer = setTimeout(() => $('achievement-toast').classList.remove('show'), 2500);
     }
 
-<<<<<<< HEAD
-/* =============================================================
-   Expose CyberEscapeGame System to Main Bootloader
-   ============================================================= */
-window.CyberEscapeGame = {
-    init: init,
-    startCase: startCase,
-    retryCase: retryCase,
-    afterCaseComplete: afterCaseComplete
-};
-=======
 window.CyberEscapeGame = {
   init,
   startCase,
@@ -928,4 +890,3 @@ window.CyberEscapeGame = {
   showCopyNotice,
   restartGame,
 };
->>>>>>> 40c97689312723f05c31dee8a941c0a06cce5eae
