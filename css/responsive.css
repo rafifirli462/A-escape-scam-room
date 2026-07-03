@@ -699,12 +699,15 @@
 /* ============================================================
    Functional dock icons (Opsi A - game navigation)
    ============================================================ */
-.dock-icon.nav-home   { background: linear-gradient(160deg, #5b8cff, #3a5be0); }
-.dock-icon.nav-cases  { background: linear-gradient(160deg, #22d3ee, #3b82f6); }
-.dock-icon.nav-play   { background: linear-gradient(160deg, #34d399, #10b981); }
-.dock-icon.nav-trophy { background: linear-gradient(160deg, #fbbf24, #f59e0b); }
-.dock-icon.nav-gear   { background: linear-gradient(160deg, #f5f7fb, #9ba3ad); color: #445063; }
-.dock-icon.nav-info   { background: linear-gradient(160deg, #818cf8, #6366f1); }
+.dock-icon.nav-home,
+.dock-icon.nav-cases,
+.dock-icon.nav-play,
+.dock-icon.nav-trophy,
+.dock-icon.nav-gear,
+.dock-icon.nav-info {
+  background: transparent;
+  color: inherit;
+}
 
 /* Render the game navigation dock icons as clean outlines (match mockup) */
 .mac-dock .dock-svg svg path,
@@ -742,10 +745,15 @@ h1, h2, h3, h4, h5, h6,
    and achievement badges. Matches the dock icon style.
    ============================================================ */
 .action-icon,
-.icon-img { display: grid; place-items: center; overflow: hidden; }
+.icon-img { display: grid; place-items: center; overflow: visible; }
 
 .action-icon svg { width: 21px; height: 21px; }
 .icon-img svg { width: 60%; height: 60%; }
+.icon-img .desktop-app-icon {
+  width: 72px;
+  height: 72px;
+  max-width: none;
+}
 
 .case-card-icon::before,
 .achieve-icon::before { content: none; }
