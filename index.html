@@ -9,10 +9,6 @@
     content="Game edukasi interaktif tentang keamanan digital untuk pelajar SMP/SMA. Pelajari cara mengenali phishing, scam, dan social engineering melalui simulasi realistis.">
   <link rel="icon" href="./assets/icons/favicon-64.png" type="image/png">
   <link rel="apple-touch-icon" href="./assets/icons/apple-touch-icon.png">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet"
-    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Space+Grotesk:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap">
   <link rel="stylesheet" href="./css/variables.css">
   <link rel="stylesheet" href="./css/base.css">
   <link rel="stylesheet" href="./css/layout.css">
@@ -312,6 +308,124 @@
     </div>
   </div>
 
+  <div id="phone-layer">
+    <div class="phone-shell" role="dialog" aria-labelledby="phone-case-title">
+      <div class="phone-status"><span>19:44</span><span>LTE 100%</span></div>
+      <div class="phone-notch" aria-hidden="true"></div>
+      <div class="phone-app-head">
+        <div>
+          <p id="phone-app-title">Chat</p>
+          <h2 id="phone-case-title">Pesan baru</h2>
+          <span id="phone-case-subtitle">Isi pesan</span>
+        </div>
+      </div>
+      <div class="phone-surface-body" id="phone-surface-body"></div>
+      <button class="phone-primary" id="start-investigation-btn" onclick="startInvestigation()">Mode Investigasi</button>
+    </div>
+  </div>
+
+  <div id="investigation-layer">
+    <div class="investigation-window">
+      <div class="window-titlebar">
+        <div class="traffic-lights"><span></span><span></span><span></span></div>
+        <span class="window-title" id="investigation-title">Mode Investigasi</span>
+      </div>
+      <div class="investigation-body">
+        <section class="investigation-main">
+          <p class="investigation-hint" id="investigation-hint"></p>
+          <div class="investigation-surface" id="investigation-surface"></div>
+        </section>
+        <aside class="evidence-panel" aria-live="polite">
+          <div class="suspicion-meter">
+            <div class="suspicion-head"><span id="suspicion-label">Kecurigaan 0%</span></div>
+            <div class="suspicion-track"><span id="suspicion-fill"></span></div>
+          </div>
+          <h3 id="evidence-title">Bukti</h3>
+          <div class="evidence-list" id="evidence-list"></div>
+          <p class="inspect-feedback" id="inspect-feedback" aria-live="polite"></p>
+          <button class="edu-btn primary" id="to-decision-btn" onclick="goToDecision()">Lanjut ke keputusan</button>
+        </aside>
+      </div>
+    </div>
+  </div>
+
+  <div id="decision-layer">
+    <div class="decision-card" role="dialog" aria-labelledby="decision-title">
+      <div class="decision-head">
+        <div>
+          <h2 id="decision-title">Pilih tindakan</h2>
+          <p id="decision-hint"></p>
+        </div>
+        <div class="decision-timer-box" aria-live="polite">
+          <span id="decision-timer-label">Sisa waktu</span>
+          <strong id="decision-timer">15s</strong>
+        </div>
+      </div>
+      <p class="decision-timer-note" id="decision-timer-note" aria-live="polite"></p>
+      <div class="decision-options" id="decision-options"></div>
+    </div>
+  </div>
+
+  <div id="safe-consequence">
+    <div class="safe-card" role="alertdialog" aria-labelledby="safe-title" aria-modal="true">
+      <div class="safe-icon" aria-hidden="true"></div>
+      <h2 id="safe-title">Jalur Aman</h2>
+      <p id="safe-text"></p>
+      <button class="btn-continue" id="safe-continue-btn" onclick="showInvestigationLesson()">Pelajari</button>
+    </div>
+  </div>
+
+  <div id="lesson-screen">
+    <div class="lesson-card">
+      <p class="eyebrow" id="lesson-trigger-label">Pemicu psikologis</p>
+      <div class="lesson-trigger" id="lesson-trigger"></div>
+      <h2 id="lesson-title">Pelajaran Singkat</h2>
+      <p id="lesson-body"></p>
+      <div class="reflection-box">
+        <strong id="lesson-reflection-label">Refleksi</strong>
+        <span id="lesson-reflection"></span>
+      </div>
+      <button class="edu-btn primary" id="lesson-continue-btn" onclick="showInvestigationReward()">Hasil Investigasi</button>
+    </div>
+  </div>
+
+  <div id="reward-screen">
+    <div class="reward-card">
+      <h2 id="reward-title">Hasil Investigasi</h2>
+      <div class="reward-score" id="reward-score">+0</div>
+      <div class="reward-rank" id="reward-rank"></div>
+      <div class="reward-grid">
+        <div><strong id="reward-accuracy">Akurasi red flag: 0%</strong></div>
+        <div id="reward-details"></div>
+        <div><span>Badge</span><strong id="reward-badge">-</strong></div>
+      </div>
+      <div class="edu-actions">
+        <button class="edu-btn secondary" id="reward-retry-btn" onclick="retryCase()">Ulangi kasus</button>
+        <button class="edu-btn secondary" id="reward-report-btn" onclick="showTeacherReport()">Ringkasan guru</button>
+        <button class="edu-btn primary" id="reward-next-btn" onclick="nextCaseOrMenu()">Kasus berikutnya</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="teacher-report-screen">
+    <div class="teacher-report-card">
+      <div class="teacher-report-head">
+        <div>
+          <p class="eyebrow">Cyber Academy</p>
+          <h2 id="teacher-report-title">Ringkasan guru</h2>
+        </div>
+        <button class="edu-btn secondary print-hidden" id="teacher-print-btn" onclick="window.print()">Cetak</button>
+      </div>
+      <div class="teacher-summary">
+        <strong id="teacher-report-completed">Kasus selesai: 0/3</strong>
+        <strong id="teacher-report-accuracy">Rata-rata akurasi: -</strong>
+      </div>
+      <h3 id="teacher-report-lessons-label">Materi tercakup</h3>
+      <div class="teacher-report-list" id="teacher-report-list"></div>
+      <button class="edu-btn primary print-hidden" id="teacher-back-btn" onclick="showCaseSelect()">Menu kasus</button>
+    </div>
+  </div>
+
   <div id="vn-overlay">
     <div class="vn-dialog" id="vn-dialog" onclick="advanceDialog()" role="button" tabindex="0" aria-label="Lanjutkan dialog">
       <div class="vn-nameplate" id="vn-nameplate">Kamu</div>
@@ -388,6 +502,7 @@
   <script defer src="./js/i18n.js"></script>
   <script defer src="./js/storage.js"></script>
   <script defer src="./js/state.js"></script>
+  <script defer src="./js/caseEngine.js"></script>
   <script defer src="./js/audio.js"></script>
   <script defer src="./js/achievements.js"></script>
   <script defer src="./js/ranking.js"></script>

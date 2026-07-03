@@ -64,6 +64,12 @@
           score: choice.score,
           completedAt: new Date().toISOString(),
           title: T(choice.label),
+          redFlagAccuracy: choice.redFlagAccuracy,
+          flagsFound: choice.flagsFound,
+          flagsTotal: choice.flagsTotal,
+          wrongInspections: choice.wrongInspections,
+          speedBonus: choice.speedBonus,
+          lessonId: choice.lessonId,
         };
         this.data.lastProgress = { caseId, choiceId: choice.id, risk: choice.risk };
         this.save();

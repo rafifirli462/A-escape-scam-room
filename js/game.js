@@ -813,6 +813,9 @@
         const S = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">';
         if (!ok) return S + '<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
         switch (ac.id) {
+          case 'otp_sentinel': return S + '<rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/><path d="M9 15l2 2 4-4"/></svg>';
+          case 'apk_guardian': return S + '<path d="M12 3l7 3v5c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/><path d="M9 12h6M9 15h4"/></svg>';
+          case 'diamond_defender': return S + '<path d="M6 4h12l4 6-10 10L2 10z"/><path d="M9 12l2 2 4-4"/></svg>';
           case 'apk_blocker': return S + '<path d="M12 3l7 3v5c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/></svg>';
           case 'url_detective': return S + '<circle cx="11" cy="11" r="6"/><path d="M20 20l-4-4"/></svg>';
           case 'social_slayer': return S + '<path d="M12 3l7 3v5c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/><path d="M9 12l2 2 4-4"/></svg>';
@@ -853,6 +856,19 @@
       $('achievement-toast').classList.add('show');
       if (toastTimer) clearTimeout(toastTimer);
       toastTimer = setTimeout(() => $('achievement-toast').classList.remove('show'), 2500);
+    }
+
+    if (window.CyberEscapeCaseEngine) {
+      startCase = window.CyberEscapeCaseEngine.startCase;
+      showNotification = window.CyberEscapeCaseEngine.showNotification;
+      onNotificationClick = window.CyberEscapeCaseEngine.onNotificationClick;
+      retryCase = window.CyberEscapeCaseEngine.retryCase;
+      afterCaseComplete = window.CyberEscapeCaseEngine.nextCaseOrMenu;
+      showEducation = window.CyberEscapeCaseEngine.showLesson;
+      hackedLearnMore = window.CyberEscapeCaseEngine.showLesson;
+      hackedRetry = window.CyberEscapeCaseEngine.retryCase;
+      checkDigitalDefender = window.CyberEscapeCaseEngine.checkDigitalDefender;
+      finalizeChoiceResult = window.CyberEscapeCaseEngine.finalizeResult;
     }
 
 window.CyberEscapeGame = {

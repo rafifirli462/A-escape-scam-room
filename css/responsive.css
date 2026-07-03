@@ -435,6 +435,13 @@
   }
 
   #app-layer,
+  #phone-layer,
+  #investigation-layer,
+  #decision-layer,
+  #safe-consequence,
+  #lesson-screen,
+  #reward-screen,
+  #teacher-report-screen,
   #vn-overlay,
   #choice-overlay,
   #glitch-layer,
@@ -448,6 +455,13 @@
   }
 
   .app-window,
+  .phone-shell,
+  .investigation-window,
+  .decision-card,
+  .safe-card,
+  .lesson-card,
+  .reward-card,
+  .teacher-report-card,
   .vn-dialog,
   .choice-container,
   .hacked-details-card,
@@ -459,6 +473,42 @@
     width: 100%;
     max-height: none;
     border-radius: 24px;
+  }
+
+  .phone-shell {
+    max-height: none;
+  }
+
+  .phone-surface-body {
+    min-height: 360px;
+  }
+
+  .investigation-body {
+    grid-template-columns: 1fr;
+    padding: 14px;
+  }
+
+  .investigation-surface {
+    min-height: 360px;
+  }
+
+  .evidence-panel {
+    min-height: 0;
+  }
+
+  .decision-head,
+  .teacher-report-head,
+  .teacher-summary {
+    display: grid;
+  }
+
+  .decision-timer-box {
+    width: 100%;
+  }
+
+  .reward-grid,
+  .teacher-row {
+    grid-template-columns: 1fr;
   }
 
   .wa-chat,

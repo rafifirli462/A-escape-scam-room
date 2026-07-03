@@ -52,7 +52,14 @@
       }
     }
     function hideAllOverlays() {
-      ['app-layer', 'vn-overlay', 'choice-overlay', 'glitch-layer', 'hacked-details', 'nearmiss-overlay', 'edu-screen', 'case-closed', 'confirm-modal'].forEach(id => $(id).classList.remove('active'));
+      if (state.decisionTimer) {
+        clearInterval(state.decisionTimer);
+        state.decisionTimer = null;
+      }
+      ['app-layer', 'phone-layer', 'investigation-layer', 'decision-layer', 'safe-consequence', 'lesson-screen', 'reward-screen', 'teacher-report-screen', 'vn-overlay', 'choice-overlay', 'glitch-layer', 'hacked-details', 'nearmiss-overlay', 'edu-screen', 'case-closed', 'confirm-modal'].forEach(id => {
+        const el = $(id);
+        if (el) el.classList.remove('active');
+      });
       activateScreen(null);
       $('notification').classList.remove('show');
     }
@@ -60,7 +67,7 @@
     function getProgressStats() {
       const playable = getPlayableCases();
       const completed = playable.filter(c => SaveManager.isCaseCompleted(c.id)).length;
-      const unlocked = SaveManager.data.achievements.length;
+      const unlocked = ACHIEVEMENTS.filter(a => SaveManager.hasAchievement(a.id)).length;
       return {
         score: SaveManager.data.score,
         rank: getRank(SaveManager.data.score),
@@ -72,11 +79,9 @@
     }
 
     const CASE_META = {
-      case1: { threat: { id: 'Malware / APK Scam', en: 'Malware / APK Scam' }, danger: { level: 'high', label: { id: 'Bahaya: Tinggi', en: 'Danger: High' } } },
-      case2: { threat: { id: 'Phishing / Giveaway Palsu', en: 'Phishing / Fake Giveaway' }, danger: { level: 'high', label: { id: 'Bahaya: Tinggi', en: 'Danger: High' } } },
-      case3: { threat: { id: 'Social Engineering', en: 'Social Engineering' }, danger: { level: 'critical', label: { id: 'Bahaya: Kritis', en: 'Danger: Critical' } } },
-      case4: { threat: { id: 'Penipuan Lowongan', en: 'Job Scam' }, danger: { level: 'medium', label: { id: 'Bahaya: Sedang', en: 'Danger: Medium' } } },
-      case5: { threat: { id: 'Mod APK / Malware', en: 'Mod APK / Malware' }, danger: { level: 'high', label: { id: 'Bahaya: Tinggi', en: 'Danger: High' } } },
+      otp_scam: { threat: { id: 'OTP / Account Takeover', en: 'OTP / Account Takeover' }, danger: { level: 'critical', label: { id: 'Bahaya: Kritis', en: 'Danger: Critical' } } },
+      fake_apk_invite: { threat: { id: 'Malware / APK Scam', en: 'Malware / APK Scam' }, danger: { level: 'high', label: { id: 'Bahaya: Tinggi', en: 'Danger: High' } } },
+      free_diamond_phishing: { threat: { id: 'Phishing / Domain Palsu', en: 'Phishing / Fake Domain' }, danger: { level: 'high', label: { id: 'Bahaya: Tinggi', en: 'Danger: High' } } },
     };
 
     function renderRankProgress() {
@@ -138,9 +143,10 @@
         var ds = el('dash-score'); if (ds) ds.textContent = stats.score > 0 ? stats.score.toLocaleString() : '0';
         var dc = el('dash-cases'); if (dc) dc.textContent = stats.completed + '/' + stats.playable;
         var da = el('dash-accuracy'); if (da) {
-          var total = stats.completed;
-          var safe = Object.values(SaveManager.data.completedCases || {}).filter(function(c) { return c.risk === 'safe' || c.risk === 'cautious'; }).length;
-          da.textContent = total > 0 ? Math.round(safe / total * 100) + '%' : '—';
+          var completedRecords = Object.values(SaveManager.data.completedCases || {});
+          var withAccuracy = completedRecords.filter(function(c) { return typeof c.redFlagAccuracy === 'number'; });
+          var avgAccuracy = withAccuracy.length ? Math.round(withAccuracy.reduce(function(sum, c) { return sum + c.redFlagAccuracy; }, 0) / withAccuracy.length) : 0;
+          da.textContent = withAccuracy.length > 0 ? avgAccuracy + '%' : '-';
         }
         var dp = el('dash-progress-fill'); if (dp) {
           var pct = stats.playable > 0 ? Math.round(stats.completed / stats.playable * 100) : 0;
@@ -159,6 +165,7 @@
 
     function getCaseRedFlags(c) {
       if (c.previewRedFlags?.length) return c.previewRedFlags.slice(0, 3);
+      if (c.redFlags?.length) return c.redFlags.slice(0, 3).map(flag => flag.why || flag);
       const choice = c.choices?.find(ch => ch.education?.redFlags?.length);
       return (choice?.education?.redFlags || []).slice(0, 3);
     }
@@ -317,7 +324,7 @@
     function renderAchievements() {
       const grid = $('achieve-grid');
       grid.innerHTML = '';
-      const unlockedCount = SaveManager.data.achievements.length;
+      const unlockedCount = ACHIEVEMENTS.filter(a => SaveManager.hasAchievement(a.id)).length;
       $('achieve-progress').textContent = `${T(UI.achProgress)}: ${unlockedCount}/${ACHIEVEMENTS.length}`;
       document.querySelectorAll('.filter-btn').forEach(btn => btn.classList.toggle('active', btn.dataset.filter === state.achievementFilter));
       ACHIEVEMENTS.filter(a => {
@@ -541,6 +548,9 @@
 
     function caseIconSVG(c) {
       const map = {
+        otp: '<svg viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/><path d="M9 15h6"/></svg>',
+        apk: '<svg viewBox="0 0 24 24"><path d="M7 4h10l3 3v13H7z"/><path d="M17 4v4h3"/><path d="M9 15h6M9 12h3"/></svg>',
+        diamond: '<svg viewBox="0 0 24 24"><path d="M6 4h12l4 6-10 10L2 10z"/><path d="M2 10h20M8 4l4 16 4-16"/></svg>',
         '📱': '<svg viewBox="0 0 24 24"><rect x="7" y="3" width="10" height="18" rx="2"/><path d="M12 7v5M9.5 9.5 12 12l2.5-2.5"/></svg>',
         '🎮': '<svg viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="9" rx="4.5"/><path d="M7.5 11v3M6 12.5h3"/><circle cx="15.5" cy="12" r="1"/><circle cx="17.5" cy="14" r="1"/></svg>',
         '💬': '<svg viewBox="0 0 24 24"><path d="M4 5h16v10H9l-4 4v-4H4z"/></svg>',
@@ -552,6 +562,9 @@
     function achieveIconSVG(a, unlocked) {
       if (!unlocked) return '<svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/><circle cx="12" cy="15.5" r="1"/></svg>';
       const map = {
+        otp_sentinel: '<svg viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/><path d="M9 15l2 2 4-4"/></svg>',
+        apk_guardian: '<svg viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z"/><path d="M9 12h6M9 15h4"/></svg>',
+        diamond_defender: '<svg viewBox="0 0 24 24"><path d="M6 4h12l4 6-10 10L2 10z"/><path d="M9 12l2 2 4-4"/></svg>',
         apk_blocker: '<svg viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z"/></svg>',
         url_detective: '<svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/></svg>',
         social_slayer: '<svg viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg>',
@@ -610,7 +623,7 @@
     function renderAchievements() {
       const grid = $('achieve-grid');
       grid.innerHTML = '';
-      const unlockedCount = SaveManager.data.achievements.length;
+      const unlockedCount = ACHIEVEMENTS.filter(a => SaveManager.hasAchievement(a.id)).length;
       $('achieve-progress').textContent = `${T(UI.achProgress)}: ${unlockedCount}/${ACHIEVEMENTS.length}`;
       document.querySelectorAll('.filter-btn').forEach(btn => btn.classList.toggle('active', btn.dataset.filter === state.achievementFilter));
       ACHIEVEMENTS.filter(a => {
